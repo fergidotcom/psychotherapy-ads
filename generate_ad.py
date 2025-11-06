@@ -22,18 +22,18 @@ from PIL import Image
 # ============================================================================
 
 # Page dimensions - EXACT specifications from 66+ published ads
-PAGE_WIDTH = 5.0 * inch      # 5.0 inches = 360 points
-PAGE_HEIGHT = 9.25 * inch    # 9.25 inches = 666 points
+PAGE_WIDTH = 4.75 * inch     # 4.75 inches = 342 points (VERIFIED from actual PDFs)
+PAGE_HEIGHT = 5.62 * inch    # 5.62 inches = 405 points (VERIFIED from actual PDFs)
 DPI = 300
 
-# Layout dimensions
-HEADER_HEIGHT = 1.1 * inch   # Black bar at top
-FOOTER_HEIGHT = 1.2 * inch   # Black bar at bottom
-BODY_HEIGHT = PAGE_HEIGHT - HEADER_HEIGHT - FOOTER_HEIGHT  # ~6.95 inches
+# Layout dimensions (adjusted for actual 4.75" × 5.62" page size)
+HEADER_HEIGHT = 0.63 * inch  # Black bar at top (~45 pts)
+FOOTER_HEIGHT = 0.97 * inch  # Black bar at bottom (~70 pts)
+BODY_HEIGHT = PAGE_HEIGHT - HEADER_HEIGHT - FOOTER_HEIGHT  # ~4.02 inches
 
-# Headshot dimensions
-HEADSHOT_WIDTH = 1.5 * inch
-HEADSHOT_HEIGHT = 2.0 * inch
+# Headshot dimensions (scaled for smaller page)
+HEADSHOT_WIDTH = 1.2 * inch  # Reduced from 1.5"
+HEADSHOT_HEIGHT = 1.6 * inch  # Reduced from 2.0"
 
 # Margins
 MARGIN = 0.1 * inch
@@ -110,16 +110,16 @@ def draw_header(c, title):
     # White title text (Helvetica-Bold, large, centered)
     c.setFillColor(WHITE_CMYK)
 
-    # Calculate appropriate font size based on title length
+    # Calculate appropriate font size based on title length (scaled for smaller header)
     title_length = len(title)
     if title_length < 10:
-        font_size = 72
-    elif title_length < 20:
-        font_size = 60
-    elif title_length < 30:
         font_size = 48
+    elif title_length < 20:
+        font_size = 40
+    elif title_length < 30:
+        font_size = 36
     else:
-        font_size = 42
+        font_size = 32
 
     c.setFont("Helvetica-Bold", font_size)
 
@@ -251,19 +251,19 @@ def draw_body_text(c, text):
     full_width = PAGE_WIDTH - (4 * MARGIN)
 
     # Draw name (Times-BoldItalic) - CRITICAL: Must be Times, not Helvetica!
-    c.setFont("Times-BoldItalic", 24)
+    c.setFont("Times-BoldItalic", 18)  # Reduced from 24pt
     c.setFillColor(black)
     y = text_y_top
     c.drawString(text_x, y, CONTACT_INFO["name"])
-    y -= 16
+    y -= 12
 
     # Draw credentials (Times-Roman)
-    c.setFont("Times-Roman", 10)
+    c.setFont("Times-Roman", 8)  # Reduced from 10pt
     for cred in CONTACT_INFO["credentials"]:
         c.drawString(text_x, y, cred)
-        y -= 12
+        y -= 10
 
-    y -= 8  # Extra space before essay
+    y -= 6  # Extra space before essay
 
     # Process text: first letter as drop cap, rest as body
     text = text.strip()
@@ -273,17 +273,17 @@ def draw_body_text(c, text):
     first_char = text[0]
     rest_text = text[1:].lstrip()
 
-    # Draw drop cap (Times-Bold, 48pt, 3-4 lines tall)
-    drop_cap_size = 48
+    # Draw drop cap (Times-Bold, 36pt, 3-4 lines tall)
+    drop_cap_size = 36  # Reduced from 48pt
     c.setFont("Times-Bold", drop_cap_size)
-    drop_cap_y = y - drop_cap_size + 12
+    drop_cap_y = y - drop_cap_size + 10
     c.drawString(text_x, drop_cap_y, first_char)
-    drop_cap_width = c.stringWidth(first_char, "Times-Bold", drop_cap_size) + 4
+    drop_cap_width = c.stringWidth(first_char, "Times-Bold", drop_cap_size) + 3
 
     # Body text settings
     body_font = "Times-Roman"
-    body_font_size = 11
-    line_height = 13
+    body_font_size = 9  # Reduced from 11pt
+    line_height = 11  # Reduced from 13pt
 
     # Split text into words for wrapping
     words = rest_text.split()
@@ -336,27 +336,27 @@ def draw_footer(c):
     # White text
     c.setFillColor(WHITE_CMYK)
 
-    y = FOOTER_HEIGHT - 22
+    y = FOOTER_HEIGHT - 16
 
-    # Line 1: Service name (Times-BoldItalic, 28pt) - CRITICAL: Times, not Helvetica!
-    c.setFont("Times-BoldItalic", 28)
-    text_width = c.stringWidth(CONTACT_INFO["service"], "Times-BoldItalic", 28)
+    # Line 1: Service name (Times-BoldItalic, 22pt) - CRITICAL: Times, not Helvetica!
+    c.setFont("Times-BoldItalic", 22)
+    text_width = c.stringWidth(CONTACT_INFO["service"], "Times-BoldItalic", 22)
     x = (PAGE_WIDTH - text_width) / 2
     c.drawString(x, y, CONTACT_INFO["service"])
-    y -= 20
+    y -= 16
 
-    # Line 2: Session info (Times-Roman, 11pt)
-    c.setFont("Times-Roman", 11)
-    text_width = c.stringWidth(CONTACT_INFO["rate"], "Times-Roman", 11)
+    # Line 2: Session info (Times-Roman, 9pt)
+    c.setFont("Times-Roman", 9)
+    text_width = c.stringWidth(CONTACT_INFO["rate"], "Times-Roman", 9)
     x = (PAGE_WIDTH - text_width) / 2
     c.drawString(x, y, CONTACT_INFO["rate"])
-    y -= 14
+    y -= 11
 
-    # Line 3: Contact info (Times-Roman, 11pt)
-    text_width = c.stringWidth(CONTACT_INFO["contact"], "Times-Roman", 11)
+    # Line 3: Contact info (Times-Roman, 9pt)
+    text_width = c.stringWidth(CONTACT_INFO["contact"], "Times-Roman", 9)
     x = (PAGE_WIDTH - text_width) / 2
     c.drawString(x, y, CONTACT_INFO["contact"])
-    y -= 16
+    y -= 12
 
     # Line 4: License numbers (left) and ADVERTISEMENT (right) (Times-Roman, 9pt)
     c.setFont("Times-Roman", 9)
@@ -393,7 +393,7 @@ def generate_ad(title, text, output_path, headshot_path=None):
     # Save PDF
     c.save()
     print(f"✅ Generated: {output_path}")
-    print(f"   Dimensions: 5.0\" × 9.25\" (Pasatiempo quarter-page, 300 DPI)")
+    print(f"   Dimensions: 4.75\" × 5.62\" (Santa Fe New Mexican Pasatiempo, 300 DPI)")
     print(f"   Format: Print-ready PDF with embedded fonts")
     print(f"   Ready for submission!")
 
