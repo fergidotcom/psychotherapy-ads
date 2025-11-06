@@ -26,18 +26,18 @@ PAGE_WIDTH = 4.75 * inch     # 4.75 inches = 342 points (VERIFIED from actual PD
 PAGE_HEIGHT = 5.62 * inch    # 5.62 inches = 405 points (VERIFIED from actual PDFs)
 DPI = 300
 
-# Layout dimensions (adjusted for actual 4.75" × 5.62" page size)
-HEADER_HEIGHT = 0.63 * inch  # Black bar at top (~45 pts)
-FOOTER_HEIGHT = 0.97 * inch  # Black bar at bottom (~70 pts)
-BODY_HEIGHT = PAGE_HEIGHT - HEADER_HEIGHT - FOOTER_HEIGHT  # ~4.02 inches
+# Layout dimensions (measured from professional Capers ad)
+HEADER_HEIGHT = 0.45 * inch  # Very small header (~32 pts) - title extends above
+FOOTER_HEIGHT = 0.75 * inch  # Footer bar (~54 pts)
+BODY_HEIGHT = PAGE_HEIGHT - HEADER_HEIGHT - FOOTER_HEIGHT  # ~4.42 inches
 
-# Headshot dimensions (scaled for smaller page)
-HEADSHOT_WIDTH = 1.2 * inch  # Reduced from 1.5"
-HEADSHOT_HEIGHT = 1.6 * inch  # Reduced from 2.0"
+# Headshot dimensions (measured from professional ad)
+HEADSHOT_WIDTH = 1.8 * inch  # Larger photo for better impact
+HEADSHOT_HEIGHT = 2.8 * inch  # Tall photo, ~50% of body height
 
 # Margins
 MARGIN = 0.1 * inch
-BODY_BORDER_WIDTH = 1.5  # Black border around white body (points)
+BODY_BORDER_WIDTH = 3  # Black border around white body (points) - increased for visibility
 
 # Colors (CMYK for print)
 BLACK_CMYK = CMYKColor(0, 0, 0, 1)  # 100% black
@@ -110,14 +110,14 @@ def draw_header(c, title):
     # White title text (Helvetica-Bold, large, centered)
     c.setFillColor(WHITE_CMYK)
 
-    # Calculate appropriate font size based on title length (scaled for smaller header)
+    # Calculate appropriate font size - LARGE titles that extend above header bar
     title_length = len(title)
     if title_length < 10:
-        font_size = 48
+        font_size = 52  # Large font that clips at top edge
     elif title_length < 20:
-        font_size = 40
+        font_size = 44
     elif title_length < 30:
-        font_size = 36
+        font_size = 38
     else:
         font_size = 32
 
@@ -127,10 +127,10 @@ def draw_header(c, title):
     max_title_width = PAGE_WIDTH - (2 * MARGIN)
     title_lines = wrap_text_to_width(title, "Helvetica-Bold", font_size, max_title_width, c)
 
-    # Center title vertically in header
+    # Position title so it's CLIPPED at top - bottom-aligned within header
+    # This matches the professional ad where "C" extends beyond top edge
     line_height = font_size * 1.2
-    total_height = len(title_lines) * line_height
-    start_y = PAGE_HEIGHT - (HEADER_HEIGHT / 2) + (total_height / 2) - (line_height * 0.3)
+    start_y = PAGE_HEIGHT - HEADER_HEIGHT + (HEADER_HEIGHT * 0.35)  # Low in header, clips top
 
     for line in title_lines:
         text_width = c.stringWidth(line, "Helvetica-Bold", font_size)
@@ -280,25 +280,31 @@ def draw_body_text(c, text):
     c.drawString(text_x, drop_cap_y, first_char)
     drop_cap_width = c.stringWidth(first_char, "Times-Bold", drop_cap_size) + 3
 
-    # Body text settings
+    # Body text settings (final calibration to professional Capers ad)
     body_font = "Times-Roman"
-    body_font_size = 9  # Reduced from 11pt
-    line_height = 11  # Reduced from 13pt
+    body_font_size = 8.5  # Calibrated for 265-word Capers essay
+    line_height = 10.25  # Matches professional ad spacing
 
     # Split text into words for wrapping
     words = rest_text.split()
     current_word_idx = 0
     current_y = y
 
-    # First 3-4 lines wrap around drop cap (narrow column)
-    drop_cap_lines = 4
+    # Calculate narrow column parameters
+    # Text should wrap in narrow column for the full height of the photo
+    # Photo bottom is at: FOOTER_HEIGHT + MARGIN * 2
+    photo_bottom_y = FOOTER_HEIGHT + MARGIN * 2
+    narrow_column_bottom = photo_bottom_y + (2 * MARGIN)  # Leave some space below photo
+
     wrap_width = narrow_width - drop_cap_width
     wrap_x = text_x + drop_cap_width
 
     c.setFont(body_font, body_font_size)
 
+    # First few lines wrap around drop cap with reduced width
+    drop_cap_lines = 4
     for line_num in range(drop_cap_lines):
-        if current_word_idx >= len(words):
+        if current_word_idx >= len(words) or current_y < narrow_column_bottom:
             break
 
         current_line = []
@@ -316,11 +322,30 @@ def draw_body_text(c, text):
             c.drawString(wrap_x, current_y, ' '.join(current_line))
         current_y -= line_height
 
+    # Continue wrapping in narrow column (full narrow width, no drop cap)
+    # until we're below the photo
+    while current_word_idx < len(words) and current_y >= narrow_column_bottom:
+        current_line = []
+        while current_word_idx < len(words):
+            test_line = ' '.join(current_line + [words[current_word_idx]])
+            width = c.stringWidth(test_line, body_font, body_font_size)
+
+            if width <= narrow_width:
+                current_line.append(words[current_word_idx])
+                current_word_idx += 1
+            else:
+                break
+
+        if current_line:
+            c.drawString(text_x, current_y, ' '.join(current_line))
+        current_y -= line_height
+
     # Remaining text in full width column (below photo) - JUSTIFIED
     remaining_text = ' '.join(words[current_word_idx:])
     full_text_x = MARGIN * 2
 
     if remaining_text:
+        current_y -= line_height * 0.5  # Add small gap before full-width section
         current_y = draw_justified_text(
             c, remaining_text, full_text_x, current_y,
             full_width, body_font, body_font_size, line_height
@@ -336,27 +361,27 @@ def draw_footer(c):
     # White text
     c.setFillColor(WHITE_CMYK)
 
-    y = FOOTER_HEIGHT - 16
+    y = FOOTER_HEIGHT - 14
 
-    # Line 1: Service name (Times-BoldItalic, 22pt) - CRITICAL: Times, not Helvetica!
-    c.setFont("Times-BoldItalic", 22)
-    text_width = c.stringWidth(CONTACT_INFO["service"], "Times-BoldItalic", 22)
+    # Line 1: Service name (Times-BoldItalic) - CRITICAL: Times, not Helvetica!
+    c.setFont("Times-BoldItalic", 18)
+    text_width = c.stringWidth(CONTACT_INFO["service"], "Times-BoldItalic", 18)
     x = (PAGE_WIDTH - text_width) / 2
     c.drawString(x, y, CONTACT_INFO["service"])
-    y -= 16
+    y -= 14
 
-    # Line 2: Session info (Times-Roman, 9pt)
-    c.setFont("Times-Roman", 9)
-    text_width = c.stringWidth(CONTACT_INFO["rate"], "Times-Roman", 9)
+    # Line 2: Session info (Times-Roman)
+    c.setFont("Times-Roman", 8.5)
+    text_width = c.stringWidth(CONTACT_INFO["rate"], "Times-Roman", 8.5)
     x = (PAGE_WIDTH - text_width) / 2
     c.drawString(x, y, CONTACT_INFO["rate"])
-    y -= 11
+    y -= 10
 
-    # Line 3: Contact info (Times-Roman, 9pt)
-    text_width = c.stringWidth(CONTACT_INFO["contact"], "Times-Roman", 9)
+    # Line 3: Contact info (Times-Roman)
+    text_width = c.stringWidth(CONTACT_INFO["contact"], "Times-Roman", 8.5)
     x = (PAGE_WIDTH - text_width) / 2
     c.drawString(x, y, CONTACT_INFO["contact"])
-    y -= 12
+    y -= 10
 
     # Line 4: License numbers (left) and ADVERTISEMENT (right) (Times-Roman, 9pt)
     c.setFont("Times-Roman", 9)
