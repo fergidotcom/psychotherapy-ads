@@ -1,0 +1,108 @@
+# Psychotherapy Ad Layout Configuration
+# All measurements in points (1 inch = 72 points)
+
+# Page dimensions (Quarter-page: 5" wide x 9.25" high)
+page:
+  width: 360  # 5 inches * 72
+  height: 666  # 9.25 inches * 72
+  margin: 0
+
+# Header section (black background, white text)
+header:
+  height: 85
+  background_color: [0, 0, 0]  # RGB black
+  text_color: [1, 1, 1]  # RGB white
+  font_family: Helvetica-Bold
+  font_size: 62
+  padding_top: 20
+  padding_left: 10
+  padding_right: 10
+
+# Body section
+body:
+  background_color: [1, 1, 1]  # RGB white
+  text_color: [0, 0, 0]  # RGB black
+  padding_top: 15
+  padding_left: 15
+  padding_right: 15
+  padding_bottom: 10
+
+# Headshot photo
+photo:
+  width: 120
+  height: 180
+  x_position: 15
+  y_position: 460  # From bottom
+  grayscale: true
+
+# Name and credentials
+name:
+  font_family: Times-BoldItalic
+  font_size: 24
+  x_position: 145
+  y_position: 620  # From bottom
+  text: "JOE FERGUSON, PhD"
+
+credentials:
+  font_family: Times-Roman
+  font_size: 10
+  line_height: 12
+  x_position: 145
+  y_position: 595  # From bottom
+  lines:
+    - "PhD Clinical Psychology, Fielding University"
+    - "MBA, Wharton School of Business"
+
+# Essay text
+essay:
+  font_family: Times-Roman
+  font_size: 11
+  line_height: 13
+  x_position_left: 145  # After photo
+  x_position_full: 15   # Below photo
+  width_left: 200       # Column width next to photo
+  width_full: 330       # Full width below photo
+  y_start: 570          # From bottom
+  photo_cutoff: 460     # When to switch to full width
+  alignment: justify
+
+# Drop cap
+drop_cap:
+  font_family: Times-Bold
+  font_size: 48
+  enabled: true
+
+# Footer section (black background, white text)
+footer:
+  height: 90
+  background_color: [0, 0, 0]  # RGB black
+  text_color: [1, 1, 1]  # RGB white
+
+  # "Concise Personal Counseling"
+  title:
+    font_family: Times-BoldItalic
+    font_size: 28
+    y_position: 60
+
+  # Session and contact info
+  info:
+    font_family: Times-Roman
+    font_size: 11
+    line_height: 14
+    y_position: 35
+    lines:
+      - "$225 per 70-minute session ~ Walking Distance From St. John's College"
+      - "(505) 913-7159 ~ DrJoe@Fergi.com ~ www.Fergi.com"
+
+  # License and advertisement
+  legal:
+    font_family: Times-Roman
+    font_size: 9
+    y_position: 10
+    left_text: "NM LICENSE 1401 / CA LICENSE 22260"
+    right_text: "ADVERTISEMENT"
+
+# Print settings
+print:
+  dpi: 300
+  color_mode: "grayscale"

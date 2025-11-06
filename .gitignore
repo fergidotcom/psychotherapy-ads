@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# PDF outputs (keep templates and source)
+output/proofs/*.pdf
+output/published/*.pdf
+!output/proofs/.gitkeep
+!output/published/.gitkeep
+
+# Working drafts (personal content)
+working/drafts/*
+working/review/*
+!working/drafts/.gitkeep
+!working/review/.gitkeep
+!working/drafts/test-ad.txt
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Test outputs
+test-*.pdf

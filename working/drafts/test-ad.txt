@@ -1,0 +1,7 @@
+Test Advertisement
+
+This is a test advertisement to verify the automated PDF generation system is working correctly. The system should take this title and body text and create a professional quarter-page advertisement matching the format of existing Pasatiempo ads.
+
+The layout should include a black header with white text displaying the title, a body section with headshot photo on the left and text on the right with proper formatting including drop cap, and a black footer with white contact information.
+
+All typography, spacing, and design elements should match the existing ad collection to maintain brand consistency. Trust me. Call me.
