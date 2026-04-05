@@ -31,13 +31,13 @@ HEADER_HEIGHT = 0.45 * inch  # Very small header (~32 pts) - title extends above
 FOOTER_HEIGHT = 0.75 * inch  # Footer bar (~54 pts)
 BODY_HEIGHT = PAGE_HEIGHT - HEADER_HEIGHT - FOOTER_HEIGHT  # ~4.42 inches
 
-# Headshot dimensions (measured from professional ad)
-HEADSHOT_WIDTH = 1.8 * inch  # Larger photo for better impact
-HEADSHOT_HEIGHT = 2.8 * inch  # Tall photo, ~50% of body height
+# Headshot dimensions (corrected from professional Capers ad)
+HEADSHOT_WIDTH = 1.4 * inch  # ~30% of page width
+HEADSHOT_HEIGHT = 2.2 * inch  # ~50% of body height
 
 # Margins
 MARGIN = 0.1 * inch
-BODY_BORDER_WIDTH = 3  # Black border around white body (points) - increased for visibility
+BODY_BORDER_WIDTH = 4  # Black border around white body (points) - thick and visible
 
 # Colors (CMYK for print)
 BLACK_CMYK = CMYKColor(0, 0, 0, 1)  # 100% black
@@ -282,8 +282,8 @@ def draw_body_text(c, text):
 
     # Body text settings (final calibration to professional Capers ad)
     body_font = "Times-Roman"
-    body_font_size = 8.5  # Calibrated for 265-word Capers essay
-    line_height = 10.25  # Matches professional ad spacing
+    body_font_size = 8.35  # Final calibration for complete 265-word essay
+    line_height = 10.1  # Tight spacing to fit all text
 
     # Split text into words for wrapping
     words = rest_text.split()
